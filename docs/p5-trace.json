@@ -1,0 +1,93 @@
+{
+  "date": "2026-12-27",
+  "model": "Qwen2.5-1.5B-Instruct Q4_K_M",
+  "cases": [
+    {
+      "scenario": "I03/I09",
+      "fault": "TimeoutError after SQLite commit",
+      "tool_events": [
+        {
+          "step": 1,
+          "source": "create_todo",
+          "status": "timeout_retry",
+          "duration_ms": 0,
+          "call_id": "SxZl4Gj3eUQFYJHSxAov2UiY7NofTr2c",
+          "attempt": 1,
+          "metrics": null,
+          "operation_id": "7de7cc73cff445a1923ad6d1fddd1d14",
+          "record_id": null,
+          "policy": "IDEMPOTENT_WRITE",
+          "session_ref": "2a97516c354b",
+          "turn_ref": "b76bcdde9d20"
+        },
+        {
+          "step": 1,
+          "source": "create_todo",
+          "status": "recovered",
+          "duration_ms": 0,
+          "call_id": "SxZl4Gj3eUQFYJHSxAov2UiY7NofTr2c",
+          "attempt": 2,
+          "metrics": null,
+          "operation_id": "7de7cc73cff445a1923ad6d1fddd1d14",
+          "record_id": 1,
+          "policy": "IDEMPOTENT_WRITE",
+          "session_ref": "2a97516c354b",
+          "turn_ref": "b76bcdde9d20"
+        }
+      ],
+      "observations": {
+        "writes": [
+          {
+            "record_id": 1,
+            "reused": false
+          },
+          {
+            "record_id": 1,
+            "reused": true
+          }
+        ],
+        "todo_count": 1,
+        "http_statuses": [
+          200,
+          200,
+          409
+        ]
+      }
+    },
+    {
+      "scenario": "I03 restart",
+      "fault": "worker exited after SQLite commit",
+      "tool_events": [
+        {
+          "step": 0,
+          "source": "create_todo",
+          "status": "restored",
+          "duration_ms": 0,
+          "call_id": "8sNCQ1185RVVeKof45xtkS7JdT48lOJW",
+          "attempt": 0,
+          "metrics": null,
+          "operation_id": "b305026aaab84e1f81f1d91f3e66a341",
+          "record_id": 1,
+          "policy": "IDEMPOTENT_WRITE",
+          "session_ref": "2a97516c354b",
+          "turn_ref": "9436ba6d36ba"
+        }
+      ],
+      "observations": {
+        "exit_code": 73,
+        "lease_seconds": 180,
+        "early_retry": "busy",
+        "subsequent_retry": "replayed",
+        "todo_count": 1,
+        "history_roles": [
+          "user",
+          "assistant",
+          "tool",
+          "assistant"
+        ],
+        "integrity_check": "ok",
+        "foreign_key_check": []
+      }
+    }
+  ]
+}

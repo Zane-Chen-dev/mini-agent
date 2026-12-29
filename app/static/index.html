@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MiniAgent · 对话</title>
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <svg class="sprites" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-panel" viewBox="0 0 24 24"><path d="M9 4v16 M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M7 18H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-7l-5 3Z"/></symbol>
+    <symbol id="i-trace" viewBox="0 0 24 24"><path d="M5 4h.01M5 12h.01M5 20h.01M10 4h10M10 12h10M10 20h10M5 6v4M5 14v4"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+    <symbol id="i-diag" viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 10a8 8 0 1 0-.6 6M20 4v6h-6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><path d="M8 4V2m8 2V2M8 22v-2m8 2v-2M2 8h2m-2 8h2m16-8h2m-2 8h2M7 4h10q3 0 3 3v10q0 3-3 3H7q-3 0-3-3V7q0-3 3-3ZM9 9h6v6H9Z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><path d="M21 21l-5-5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0Z"/></symbol>
+    <symbol id="i-calculator" viewBox="0 0 24 24"><path d="M7 3h10q2 0 2 2v14q0 2-2 2H7q-2 0-2-2V5q0-2 2-2ZM9 7h6M9 12h.4m5.2 0h.4M9 16h.4m5.2 0h.4"/></symbol>
+    <symbol id="i-todo" viewBox="0 0 24 24"><path d="M20 11v7q0 2-2 2H6q-2 0-2-2V6q0-2 2-2h8m-5 7 3 3 9-10"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8 12 3ZM2 12l10 5 10-5M2 16l10 5 10-5"/></symbol>
+    <symbol id="i-tools" viewBox="0 0 24 24"><path d="M4 4h6v6H4ZM14 14h6v6h-6ZM4 14h6v6H4ZM17 4v6m-3-3h6"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3q1 8 9 9-8 1-9 9-1-8-9-9 8-1 9-9ZM19 2v5m-2.5-2.5h5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 7v5l3 2"/></symbol>
+    <symbol id="i-empty" viewBox="0 0 24 24"><path d="M4 7l8-4 8 4M4 7l8 4 8-4M4 7v10l8 4 8-4V7m-8 4v10"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 8v5m0 3v.2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></symbol>
+  </svg>
+  <div id="veil" hidden></div>
+  <aside id="sidebar" aria-label="会话列表">
+    <div class="brand"><img src="/mark.svg" alt="">MiniAgent
+      <button class="bare mobile" id="close-nav" aria-label="关闭会话列表"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <button class="primary" id="new"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>新建会话</button>
+    <div class="side-label">历史会话<button class="bare" id="refresh" title="刷新会话列表" aria-label="刷新会话列表"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg></button></div>
+    <nav id="sessions" aria-label="历史会话"></nav>
+    <div class="model"><svg class="icon" aria-hidden="true"><use href="#i-cpu"/></svg><div><strong id="mode">模型配置</strong><div id="model-name">加载中…</div></div></div>
+  </aside>
+  <main>
+    <header>
+      <button class="bare" id="toggle" title="切换会话列表" aria-label="切换会话列表"><svg class="icon" aria-hidden="true"><use href="#i-panel"/></svg></button>
+      <h1 id="title">新对话</h1>
+      <button id="trace-toggle" aria-expanded="false" aria-controls="inspector"><svg class="icon" aria-hidden="true"><use href="#i-trace"/></svg>执行轨迹</button>
+    </header>
+    <div id="notice" role="alert" hidden></div>
+    <div id="scroll">
+      <section id="welcome" class="wrap" aria-label="开始对话">
+        <svg class="hero" viewBox="0 0 238 114" aria-hidden="true">
+          <defs>
+            <linearGradient id="fold" x1="0" x2=".7" y1="0" y2="1"><stop stop-color="#26ceab"/><stop offset="1" stop-color="#007a67"/></linearGradient>
+            <linearGradient id="wing" x1=".3" x2=".7" y1="0" y2="1"><stop stop-color="#9bf5d8"/><stop offset="1" stop-color="#33cda5"/></linearGradient>
+          </defs>
+          <path d="M9 76C34 115 95 91 77 74S40 117 109 77" fill="none" stroke="#69c5af" stroke-width="2" stroke-dasharray="4 6" stroke-linecap="round"/>
+          <path d="M108 58l-3 27 21-17 44-56Z" fill="#046559"/>
+          <path d="M73 42q-5-3 2-5l94-26-60 49Z" fill="url(#wing)"/>
+          <path d="M109 60l60-49-53 57-11 17Z" fill="#97e6d4"/>
+          <path d="M116 68l53-57-22 80q-1 6-6 2Z" fill="url(#fold)"/>
+          <path d="M188 54q2 9 10 10-8 1-10 10-2-9-10-10 8-1 10-10M58 19q1 6 7 7-6 1-7 7-1-6-7-7 6-1 7-7" fill="#4bc6a6"/>
+          <circle cx="87" cy="14" r="2.7" fill="#fed07e"/><circle cx="205" cy="40" r="3.6" fill="#a9e9d9"/>
+        </svg>
+        <h2>今天想完成什么？</h2>
+        <p>查制度、算预算、记待办，试试从下面的任务开始。</p>
+        <div id="suggestions">
+          <button data-prompt="查询北京出差的住宿标准，用计算器算出七天的住宿预算，然后创建一条提交这笔预算申请的待办。">
+            <span class="tile"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg></span><svg class="icon" aria-hidden="true"><use href="#i-diag"/></svg>
+            <strong>规划差旅预算</strong><span>查北京住宿标准，算七天预算并创建待办</span>
+          </button>
+          <button data-prompt="请用计算器计算 (125+75)×38。">
+            <span class="tile blue"><svg class="icon" aria-hidden="true"><use href="#i-calculator"/></svg></span><svg class="icon" aria-hidden="true"><use href="#i-diag"/></svg>
+            <strong>快速计算</strong><span>帮我算一下<br>(125 + 75) × 38</span>
+          </button>
+          <button data-prompt="帮我创建一个待办，明天提交周报。">
+            <span class="tile amber"><svg class="icon" aria-hidden="true"><use href="#i-todo"/></svg></span><svg class="icon" aria-hidden="true"><use href="#i-diag"/></svg>
+            <strong>安排待办</strong><span>提醒我明天提交周报，加入待办清单</span>
+          </button>
+        </div>
+      </section>
+      <section class="wrap" id="messages" aria-label="对话内容" aria-live="polite" hidden></section>
+    </div>
+    <footer class="wrap">
+      <form id="composer">
+        <textarea id="prompt" rows="2" aria-label="消息" placeholder="输入消息，或交给我一个任务…" required></textarea>
+        <div class="actions">
+          <button type="button" id="tools" popovertarget="available"><svg class="icon" aria-hidden="true"><use href="#i-tools"/></svg>4 个工具<svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></button>
+          <span class="keys">Enter 发送 · Shift + Enter 换行</span>
+          <button id="send" aria-label="发送" title="发送" disabled><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></button>
+        </div>
+        <div id="available" popover>
+          <strong>可用工具</strong>
+          <p><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>搜索模拟制度</p><p><svg class="icon" aria-hidden="true"><use href="#i-calculator"/></svg>计算器</p>
+          <p><svg class="icon" aria-hidden="true"><use href="#i-todo"/></svg>创建待办</p><p><svg class="icon" aria-hidden="true"><use href="#i-chat"/></svg>查询本会话待办</p>
+        </div>
+      </form>
+      <small>回答由模型生成，重要信息请核实</small>
+    </footer>
+  </main>
+  <aside id="inspector" hidden aria-label="执行轨迹">
+    <header><svg class="icon" aria-hidden="true"><use href="#i-trace"/></svg><strong>执行轨迹</strong><button id="close-trace" class="bare" aria-label="关闭执行轨迹"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></header>
+    <div id="timeline"></div>
+  </aside>
+  <dialog id="dialog">
+    <form id="create">
+      <h2>新建会话</h2>
+      <label for="name">会话名称（可选）</label>
+      <input id="name" autocomplete="off" maxlength="64" placeholder="留空时使用第一条消息命名">
+      <p>支持中英文、数字、下划线、点和短横线。</p>
+      <p id="create-error" role="alert"></p>
+      <div><button type="button" id="cancel">取消</button><button class="primary" id="confirm">创建</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

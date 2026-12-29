@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="512" viewBox="0 0 1000 512" role="img" aria-labelledby="title desc">
+  <title id="title">MiniAgent 请求路径</title>
+  <desc id="desc">网页和命令行共用会话管理。新请求先规划，再召回历史。执行循环按工具调用编号回填结果，完成后核对并归档。已有请求可直接重放，存在待办检查点时先查证。SQLite 保存会话、请求和待办。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path fill="#536c82" d="M0 0 8 4 0 8Z"/></marker>
+    <marker id="back" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path fill="#00836a" d="M0 0 8 4 0 8Z"/></marker>
+    <style>
+      text{font-family:"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;text-anchor:middle;fill:#142f45;font-size:20px;font-weight:600}
+      .sub{font-size:16px;fill:#435b70;font-weight:400}
+      .hint{font-size:15px;fill:#425f76;font-weight:500}
+      .teal{fill:#006c57}
+      .route{fill:none;stroke:#536c82;stroke-width:2;marker-end:url(#arrow)}
+      .return{fill:none;stroke:#00836a;stroke-width:2;marker-end:url(#back)}
+    </style>
+  </defs>
+  <rect width="1000" height="512" rx="16" fill="#f6f9fb"/>
+  <g fill="#fff" stroke="#c5d4df" stroke-width="1.5">
+    <rect x="24" y="26" width="252" height="86" rx="12"/>
+    <rect x="374" y="26" width="252" height="86" rx="12"/>
+    <rect x="724" y="26" width="252" height="86" rx="12"/>
+    <rect x="374" y="168" width="252" height="86" rx="12"/>
+    <rect x="724" y="168" width="252" height="86" rx="12"/>
+    <rect x="724" y="320" width="252" height="86" rx="12"/>
+    <rect x="24" y="320" width="252" height="86" rx="12"/>
+  </g>
+  <rect x="374" y="320" width="252" height="86" rx="12" fill="#007861"/>
+  <rect x="24" y="168" width="252" height="86" rx="12" fill="#e7f2ff" stroke="#b5d2ee" stroke-width="1.5"/>
+  <path class="route" d="M276 69H370"/>
+  <path class="route" d="M626 69H720"/>
+  <path class="route" d="M500 112V164"/>
+  <path class="route" d="M626 211H720"/>
+  <path class="route" d="M850 254V285H500V316"/>
+  <path class="route" d="M374 363H280"/>
+  <path class="route" d="M626 343H720"/>
+  <path class="return" d="M724 383H630"/>
+  <path d="M276 211H370M326 211V333H370" fill="none" stroke="#5480a5" stroke-width="2" stroke-dasharray="5 5"/>
+  <g>
+    <text x="150" y="62">网页 / 命令行</text>
+    <text class="sub" x="150" y="90">HTTP 接口或 CLI</text>
+    <text x="500" y="62">会话与请求</text>
+    <text class="sub" x="500" y="90">session_id + turn_id</text>
+    <text x="850" y="62">重放或恢复</text>
+    <text class="sub" x="850" y="90">读原答复或核对待办检查点</text>
+    <text x="150" y="204">模型通信</text>
+    <text class="sub" x="150" y="232">Chat Completions</text>
+    <text x="500" y="204">动作规划</text>
+    <text class="sub" x="500" y="232">直接回答或选择工具序列</text>
+    <text x="850" y="204">上下文管理</text>
+    <text class="sub" x="850" y="232">按会话召回，按预算压缩</text>
+    <text x="150" y="356">核对与归档</text>
+    <text class="sub" x="150" y="384">答复、状态、执行轨迹</text>
+    <text x="500" y="356" style="fill:white">自研 Agent Runtime</text>
+    <text x="500" y="384" style="fill:#d9fff7" class="sub">解析模型输出，决定继续或结束</text>
+    <text x="850" y="356">工具注册与执行</text>
+    <text class="sub" x="850" y="384">计算、搜索、创建与查询待办</text>
+    <text class="hint" x="325" y="58">输入</text>
+    <text class="hint" x="675" y="58">重发核对</text>
+    <text class="hint" x="545" y="145">新任务</text>
+    <text class="hint" x="675" y="200">按需</text>
+    <text class="hint" x="675" y="275">本轮模型输入</text>
+    <text class="hint" x="325" y="390">结束</text>
+    <text class="hint" x="675" y="332">调用</text>
+    <text class="hint teal" x="675" y="405">按编号回填</text>
+  </g>
+  <rect x="24" y="438" width="952" height="52" rx="10" fill="#e3edf3"/>
+  <text class="sub" x="500" y="470">SQLite　｜　会话与摘要　·　对话消息　·　请求、检查点与轨迹　·　按操作号去重的待办</text>
+</svg>

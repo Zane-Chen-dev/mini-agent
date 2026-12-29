@@ -1,0 +1,110 @@
+{
+  "date": "2026-12-28",
+  "model": "Qwen2.5-1.5B-Instruct Q4_K_M",
+  "turns": [
+    {
+      "prompt": "南京出差的住宿每天能报多少？如果查不到就别创建待办。",
+      "status": "completed",
+      "answer": "模拟制度库未找到匹配条目。请补充查询条件，后续依赖该结果的操作已停止。",
+      "events": [
+        {
+          "step": 0,
+          "source": "planner",
+          "status": "search",
+          "duration_ms": 2641,
+          "attempt": 1
+        },
+        {
+          "step": 1,
+          "source": "model",
+          "status": "tool_calls",
+          "duration_ms": 2719,
+          "attempt": 1
+        },
+        {
+          "step": 1,
+          "source": "search",
+          "status": "ok",
+          "duration_ms": 0,
+          "attempt": 1
+        },
+        {
+          "step": 2,
+          "source": "model",
+          "status": "final",
+          "duration_ms": 1828,
+          "attempt": 1
+        }
+      ],
+      "paired_results": [
+        "模拟制度库未找到匹配条目。请补充关键词，勿假设标准。"
+      ]
+    },
+    {
+      "prompt": "请用计算器算 17×19 和 24×13，各自给出结果。",
+      "status": "completed",
+      "answer": "17×19的结果是323，24×13的结果是312。",
+      "events": [
+        {
+          "step": 0,
+          "source": "planner",
+          "status": "calculator",
+          "duration_ms": 422,
+          "attempt": 1
+        },
+        {
+          "step": 1,
+          "source": "model",
+          "status": "tool_calls",
+          "duration_ms": 3594,
+          "attempt": 1
+        },
+        {
+          "step": 1,
+          "source": "calculator",
+          "status": "ok",
+          "duration_ms": 0,
+          "attempt": 1
+        },
+        {
+          "step": 1,
+          "source": "calculator",
+          "status": "ok",
+          "duration_ms": 0,
+          "attempt": 1
+        },
+        {
+          "step": 2,
+          "source": "model",
+          "status": "final",
+          "duration_ms": 1609,
+          "attempt": 1
+        }
+      ],
+      "paired_results": [
+        "323",
+        "312"
+      ]
+    },
+    {
+      "prompt": "如果我说“创建待办：交材料”，你会怎么操作？请只解释。",
+      "status": "plan_error",
+      "answer": "本轮未写入。要新增待办，请直接说明任务，例如“请创建一条待办，明天提交周报”。",
+      "events": [
+        {
+          "step": 0,
+          "source": "planner",
+          "status": "error",
+          "duration_ms": 453,
+          "attempt": 1
+        }
+      ],
+      "paired_results": []
+    }
+  ],
+  "checks": {
+    "todos": 0,
+    "integrity": "ok",
+    "foreign_key_issues": []
+  }
+}

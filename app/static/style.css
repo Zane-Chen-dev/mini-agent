@@ -1,0 +1,168 @@
+* { box-sizing: border-box }
+:root {
+  --ink:#17282a; --muted:#647277; --line:#e4eae9; --green:#087e69;
+  --wash:#e3f5ef; --side:#f6f8f8; --error:#ac432d;
+  font:15px/1.6 "Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;
+  color:var(--ink);
+}
+body { margin:0; display:flex; height:100dvh; overflow:hidden }
+h1,h2,p { margin:0 }
+button,input,textarea { font:inherit; color:inherit }
+button {
+  background:none; border:0; border-radius:9px; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  padding:8px 12px; transition:background .16s,border-color .16s,box-shadow .16s;
+}
+button:hover { background:#ebf0ef }
+button:disabled { cursor:default; opacity:.65 }
+:focus-visible { outline:3px solid #55b6a6; outline-offset:2px }
+[hidden],.mobile,.sprites { display:none !important }
+.icon { width:19px; height:19px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+.bare { padding:7px; color:var(--muted) }
+.primary,#send { background:var(--green); color:white; font-weight:600 }
+.primary:hover,#send:enabled:hover { background:#006a59 }
+aside,main { min-width:0; display:flex; flex-direction:column }
+#sidebar { flex:0 0 clamp(228px,19vw,282px); padding:0 16px; background:var(--side); border-right:1px solid var(--line) }
+.brand { display:flex; align-items:center; gap:9px; min-height:81px; padding-left:7px; font-size:22px; font-weight:700; letter-spacing:-.8px }
+.brand img { width:34px }
+#new { min-height:43px; box-shadow:0 2px 4px #005e4910 }
+.side-label { display:flex; align-items:center; justify-content:space-between; margin:26px 1px 9px 10px; color:var(--muted); font-size:13px }
+.side-label .icon { width:16px; height:16px }
+nav { overflow:auto; flex:1 }
+nav button { justify-content:flex-start; padding:11px; gap:10px; width:100%; margin-bottom:4px; font-size:14px; color:#465458 }
+nav button .icon { width:17px; height:17px }
+nav button span,h1,#model-name,.cut { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+nav [aria-current] { background:#dfefeb; color:#087461; font-weight:600 }
+nav .hint { padding:22px 5px; font-size:13px; color:#748182; text-align:center }
+.model { display:flex; align-items:center; gap:12px; border-top:1px solid #dfe6e5; padding:19px 6px }
+.model .icon { width:35px; height:35px; color:var(--green); border-radius:10px; background:var(--wash); padding:7px }
+.model div { min-width:0; font-size:13px }
+#model-name { font:12px/1.7 "Segoe UI",sans-serif; color:var(--muted) }
+main { flex:1 }
+header { display:flex; align-items:center; gap:13px; min-height:66px; padding:0 24px; border-bottom:1px solid var(--line) }
+header .icon { width:20px; height:20px }
+h1 { font-weight:600; font-size:16px; flex:1 }
+#trace-toggle { border:1px solid #dbe3e1; font-size:13px; color:#495859; flex:none; padding:7px 12px }
+#trace-toggle .icon { width:16px; height:16px }
+#trace-toggle[aria-expanded=true] { color:var(--green); background:#eefaf6; border-color:#c4e4da }
+#scroll { overflow:auto; flex:1; display:flex; flex-direction:column; overscroll-behavior:contain }
+.wrap { width:min(780px,100% - 80px); margin-inline:auto }
+#welcome { text-align:center; margin-block:auto; padding:28px 0 48px }
+.hero { display:block; width:198px; margin:0 auto 10px }
+#welcome h2 { font-size:clamp(26px,2.35vw,36px); font-weight:650; line-height:1.5; letter-spacing:-.7px }
+#welcome p { color:var(--muted); margin:9px 0 35px }
+#suggestions { display:grid; grid-template-columns:repeat(3,1fr); gap:15px }
+#suggestions button {
+  position:relative; text-align:left; flex-direction:column; justify-content:flex-start;
+  align-items:flex-start; padding:19px 20px; background:white;
+  border:1px solid #dfe6e5; border-radius:16px; box-shadow:0 3px 8px #16303105; gap:4px;
+}
+#suggestions button:hover { border-color:#8bc9b9; box-shadow:0 5px 16px #114c3a0d }
+#suggestions button>.icon { color:#92a09f; width:17px; position:absolute; top:20px; right:17px }
+#suggestions button:hover>.icon { color:var(--green) }
+.tile { width:37px; height:37px; display:grid; place-items:center; color:var(--green); background:var(--wash); border-radius:11px; margin-bottom:9px }
+.tile .icon { width:21px; height:21px }
+.blue { background:#e9f0fd; color:#4c6fc7 }
+.amber { background:#fff3df; color:#b9781c }
+#suggestions strong { font-size:16px }
+#suggestions span:last-child { font-size:14px; color:var(--muted); line-height:1.65; text-wrap:balance }
+footer { padding:14px 0 15px }
+#composer {
+  border:1px solid #d5dfdd; padding:14px 15px 12px; background:white;
+  border-radius:19px; box-shadow:0 6px 23px #12382c0c,0 2px 5px #12382c05;
+}
+#composer:focus-within { border-color:#62b4a3; box-shadow:0 0 0 3px #1286710e,0 6px 21px #12382c0b }
+textarea { width:100%; resize:none; outline:none !important; display:block; border:0; padding:1px 4px; max-height:20vh; field-sizing:content; min-height:56px; background:transparent }
+textarea::placeholder,input::placeholder { color:#849191 }
+.actions { display:flex; align-items:center; gap:15px; margin-top:6px }
+.keys { font-size:12px; color:#788687 }
+#tools { margin-right:auto; font-size:13px; color:#516261; padding:6px 9px; background:var(--side); gap:6px }
+#tools:hover { background:var(--wash) }
+#tools .icon { width:16px; height:16px }
+#tools .icon:last-child { width:12px }
+#available { position:fixed; inset:auto; bottom:111px; left:anchor(left); margin:0; font-size:14px; padding:16px 20px; border-radius:14px; border:1px solid var(--line); color:var(--ink); box-shadow:0 4px 20px #132f2f17 }
+#available p { display:flex; align-items:center; gap:9px; margin-top:11px }
+#available .icon { color:var(--green) }
+#send { width:37px; height:37px; padding:0; border-radius:12px }
+#send .icon { width:22px; height:22px; stroke-width:2.4 }
+#send:disabled { background:#c8dfd9; color:#527e74 }
+small { display:block; text-align:center; font-size:12px; color:#788583; margin-top:12px }
+#messages { padding-block:32px 14px; overflow-wrap:anywhere }
+.question { margin:0 0 25px auto; padding:11px 17px; background:#e7f5f1; border-radius:16px 16px 4px 16px; width:fit-content; max-width:84%; white-space:pre-wrap }
+.reply { display:flex; align-items:flex-start; gap:12px }
+.reply img { width:31px; height:31px; padding:4px; border:1px solid #d9ebe5; border-radius:10px }
+.reply>div { min-width:0 }
+.reply strong { line-height:31px }
+.reply p { margin:7px 0 9px; white-space:pre-wrap; line-height:1.85 }
+.reply button { color:var(--muted); font-size:13px; border:1px solid var(--line); padding:5px 10px }
+.reply button[aria-pressed=true],.reply .recover { color:var(--green); background:#f4fbf8; border-color:#cee8df }
+.reply button .icon { width:15px; height:15px }
+article + article { margin-top:36px }
+.pending { color:var(--muted) }
+.pending::after { content:" ···"; letter-spacing:3px; color:var(--green) }
+#notice { margin:12px 20px 0; background:#fff4ec; font-size:14px; border-radius:10px; padding:10px 15px; overflow-wrap:anywhere }
+#notice,.error,#create-error { color:var(--error) }
+#notice.confirmed { color:var(--green); background:var(--wash) }
+#inspector { background:white; flex:0 0 clamp(305px,24vw,370px); border-left:1px solid var(--line) }
+#inspector header { padding:0 18px 0 23px; gap:9px }
+#inspector button,.brand button { margin-left:auto }
+#timeline { overflow:auto; padding:22px; font-size:14px }
+#timeline .hint { text-align:center; margin-top:25vh; color:var(--muted); font-size:14px }
+#timeline .cut { font-weight:600 }
+.summary { display:flex; align-items:center; color:var(--muted); gap:10px; margin:10px 0 26px; font-size:12px; flex-wrap:wrap }
+.ok { background:var(--wash); color:var(--green); border-radius:7px; padding:2px 7px }
+details { position:relative; padding-bottom:19px }
+details:not(:last-child)::before { content:""; position:absolute; top:34px; bottom:4px; border-left:1px dashed #cddbd8; left:14px }
+summary { cursor:pointer; display:flex; align-items:flex-start; gap:10px; list-style:none; border-radius:8px }
+summary:hover { background:var(--side) }
+summary .tile { width:30px; height:30px; border-radius:9px; margin:0; flex:none }
+summary .tile .icon { width:17px; height:17px }
+summary div { flex:1; min-width:0; overflow-wrap:anywhere }
+summary p,summary time { color:var(--muted); font-size:12px }
+summary time { margin-top:2px; white-space:nowrap }
+summary>.icon { color:#738886; height:14px; width:14px; margin-top:5px }
+details[open] summary>.icon { transform:rotate(180deg) }
+pre { white-space:pre-wrap; overflow-wrap:anywhere; background:var(--side); border-radius:9px; padding:11px; margin:10px 0 0 39px; font:12px/1.7 Consolas,monospace }
+dialog { border:0; border-radius:18px; padding:27px; width:min(400px,90vw); color:var(--ink); box-shadow:0 15px 80px #16393422 }
+dialog::backdrop,#veil { background:#0c202447 }
+dialog h2 { font-size:21px; margin-bottom:20px }
+dialog input { width:100%; border:1px solid #c8d4d0; padding:10px; border-radius:9px; margin:7px 0 }
+dialog p { font-size:13px; color:var(--muted) }
+dialog form div { display:flex; justify-content:flex-end; gap:11px; margin-top:22px }
+dialog .primary { min-width:78px }
+@media (max-height:760px) {
+  .hero { width:148px }
+  #welcome { padding-block:12px }
+  #welcome p { margin:6px 0 22px }
+  #suggestions button { padding:14px 16px }
+}
+@media (max-width:1100px) {
+  #inspector { position:fixed; z-index:3; inset:0 0 0 auto; width:min(355px,91vw) }
+  #veil { position:fixed; z-index:2; inset:0 }
+  .wrap { width:calc(100% - 48px) }
+}
+@media (max-width:880px) {
+  #sidebar { position:fixed; inset:0 auto 0 0; z-index:3; width:min(300px,88vw) }
+  .mobile { display:flex !important }
+}
+@media (max-width:690px) {
+  header { min-height:56px; padding:0 12px; gap:7px }
+  #trace-toggle { padding:6px 9px }
+  #welcome { padding-block:18px }
+  .wrap { width:calc(100% - 32px) }
+  .hero { width:140px }
+  #welcome p { font-size:13px; margin-bottom:18px }
+  #suggestions { grid-template-columns:1fr; gap:9px }
+  #suggestions button { display:grid; grid-template-columns:auto 1fr; gap:0 12px; padding:13px 33px 13px 14px; align-items:center; border-radius:13px }
+  #suggestions .tile { grid-row:span 2; margin:0 }
+  #suggestions strong { font-size:15px }
+  #suggestions span:last-child { font-size:13px }
+  br,.keys { display:none }
+  #suggestions button>.icon { top:13px; right:10px }
+  #composer { padding:11px }
+  textarea { font-size:16px; min-height:45px }
+  footer { padding:6px 0 9px }
+  small { margin-top:8px }
+  #messages { padding-top:18px }
+  .question { max-width:94% }
+}
