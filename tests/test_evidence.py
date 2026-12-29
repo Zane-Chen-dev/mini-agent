@@ -229,3 +229,121 @@ def test_ambiguous_budget_source_requires_confirmation(db):
     model = Script(plan("calculator", "calculator", "create_todo"))
     r = chat(db, "A", "计算两笔预算，创建一条待办", model)
     assert r.status == "plan_error" and not db.todos("A")
+
+
+def checked_turn(db, prompt, *replies):
+    body = {"turn_id": "evidence", "prompt": prompt}
+    path = "/sessions/A/chat"
+    first = request(db, "POST", path, body, Script(*replies)).json()
+    replay = request(db, "POST", path, body, Script()).json()
+    assert replay["trace"][0]["status"] == "replayed"
+    (saved,) = request(db, "GET", "/sessions/A/messages").json()["turns"]
+    for other in (saved, replay):
+        assert (other["answer"], other["status"]) == (first["answer"], first["status"])
+    return first
+
+
+@pytest.mark.parametrize(
+    "prompt,steps",
+    [
+        ("明天提交周报，帮我创建一条待办。", ["answer"]),
+        ("明天提交周报，帮我加到待办里。", ["answer"]),
+        (
+            "查询北京出差的住宿标准，用计算器算出七天的住宿预算，然后创建一条提交这笔预算申请的待办。",
+            ["search", "calculator"],
+        ),
+    ],
+)
+def test_missing_write_step_does_not_create_a_false_receipt(db, prompt, steps):
+    calls = (
+        []
+        if steps == ["answer"]
+        else [call("search", query="北京住宿"), call("calculator", expression="500*7")]
+    )
+    r = checked_turn(db, prompt, plan(*steps), *calls, text("已创建待办 #9。"))
+    assert r["status"] != "completed" and "未创建" in r["answer"]
+    assert not db.todos("A") and not db.uncovered("A", 0)
+    assert "#9" not in str(db.history("A"))
+
+
+@pytest.mark.parametrize("claim", ["已为你创建待办 #9。", "待办已创建。", "Created task #9."])
+def test_unsolicited_receipt_never_enters_memory(db, claim):
+    r = checked_turn(db, "明天要交周报。", plan("answer"), text(claim))
+    assert r["status"] != "completed" and "#9" not in r["answer"]
+    assert not db.todos("A") and not db.uncovered("A", 0)
+    assert "#9" not in str(db.history("A"))
+
+
+@pytest.mark.parametrize("prompt", ["如何创建待办？", "不要创建待办。", "查看我创建的待办"])
+def test_no_missing_write_error_for_read_only_prompts(db, prompt):
+    r = chat(db, "A", prompt, Script(plan("answer"), text("好的。")))
+    assert r.status == "completed" and not db.todos("A")
+
+
+def test_title_is_not_permission_to_write(db):
+    r = chat(db, "A", "介绍《创建一条待办》这篇文章。", Script(plan("create_todo")))
+    assert r.status == "plan_error" and not db.todos("A")
+
+
+def test_question_word_in_book_title_is_not_a_request_for_instructions(db):
+    title = "整理《如何写周报》读书笔记"
+    r = chat(
+        db,
+        "A",
+        f"请创建一条待办，明天{title}。",
+        Script(plan("create_todo"), call("create_todo", title=title), text("完成")),
+    )
+    assert r.status == "completed" and db.todos("A")[0]["title"] == title
+
+
+@pytest.mark.parametrize("with_search", [True, False])
+def test_final_number_comes_from_the_tool(db, with_search):
+    replies = (
+        [plan("search", "calculator"), call("search", query="北京住宿")]
+        if with_search
+        else [plan("calculator")]
+    )
+    r = checked_turn(
+        db,
+        "请计算 500×7。",
+        *replies,
+        call("calculator", expression="500*7"),
+        text("结果是 350 元。"),
+    )
+    assert r["status"] == "completed" and "3500" in r["answer"] and "350 元" not in r["answer"]
+    assert db.uncovered("A", 0)[0].messages[-1]["content"] == r["answer"]
+    assert "350 元" not in str(db.history("A"))
+
+
+def test_single_division_error_is_not_a_successful_turn(db):
+    r = checked_turn(
+        db, "计算 1/0", plan("calculator"), call("calculator", expression="1/0"), text("答案是42。")
+    )
+    assert r["status"] == "input_error" and "零" in r["answer"]
+    assert not db.uncovered("A", 0) and "42" not in str(db.history("A"))
+
+
+def test_repaired_calculation_uses_only_the_valid_result(db):
+    r = checked_turn(
+        db,
+        "算 2+3",
+        plan("calculator"),
+        call("calculator", expression="bad"),
+        again("calculator", expression="2+3"),
+        text("结果是42"),
+    )
+    assert r["status"] == "completed" and "5" in r["answer"] and "42" not in r["answer"]
+
+
+def test_numeric_batch_uses_paired_results_in_order(db):
+    r = checked_turn(db, "算两道题", plan("calculator"), batch(), text("答案都是42"))
+    assert r["status"] == "completed" and "42" not in r["answer"]
+    assert r["answer"].index("323") < r["answer"].index("312")
+
+
+def test_batch_division_error_before_success_is_not_overlooked(db):
+    both = batch()
+    both["choices"][0]["message"]["tool_calls"][0]["function"]["arguments"] = '{"expression":"1/0"}'
+    r = checked_turn(db, "算 1/0 和 24*13", plan("calculator"), both, text("都算好了42"))
+    assert r["status"] == "input_error" and "零" in r["answer"]
+    assert not db.uncovered("A", 0) and "42" not in str(db.history("A"))

@@ -1,5 +1,6 @@
 """Bind a single model task to its SQLite session and tool context."""
 
+import re
 from dataclasses import asdict, replace
 from datetime import UTC, datetime, timedelta, timezone
 from hashlib import sha256
@@ -11,7 +12,7 @@ from .context import Budget, Context
 from .llm import CompletionClient, ContextLimit, InvalidReply, ModelError, TransientModelError
 from .planning import TaskModel, choose_actions
 from .runtime import Event, Result, run
-from .storage import Store, Submission
+from .storage import Store, Submission, tool_notes
 from .tools.calculator import CALCULATOR
 from .tools.executor import execute
 from .tools.registry import Invocation, Policy, Registry
@@ -30,6 +31,15 @@ For greetings and conversation, reply directly using only this conversation."""
 CONVERSATION = (
     "你是用户的个人助理。仔细阅读对话记录，直接用一句中文回答最后一个问题。"
     "用户说的“我”指用户本人。复述已有事实，不要反问用户。"
+)
+
+# A model may volunteer a receipt even when the user never requested a write.
+_RECEIPT_CLAIM = re.compile(
+    r"已(?:经)?(?:为你|为您|帮你|帮您)?(?:成功)?(?:创建|新增|添加|保存|记录|加入)"
+    r"[^。！？\n]*(?:待办|提醒|#\s*\d+)"
+    r"|(?:待办|提醒)[^。！？\n]*(?:已(?:经)?(?:成功)?(?:创建|添加|保存)|(?:创建|添加)成功)"
+    r"|\b(?:created|added|saved)\s+(?:a\s+)?(?:todo|task|reminder)\b",
+    re.I,
 )
 
 
@@ -116,19 +126,53 @@ def _run(
         history=history,
         trace=trace,
     )
-    # A model can describe a failed tool call, but cannot turn it into a receipt.
-    if result.status == "completed" and (writes or len(steps) > 1):
-        last = next((e for e in reversed(trace) if e.call_id), None)
-        if last and last.status in {"input_error", "invalid_arguments", "unknown_tool"}:
-            result.status = last.status
-            if last.source == "create_todo":
-                result.answer = "待办参数无效，未创建该项。请核对标题和日期后重试。"
-            elif writes and not (todos.submission and todos.submission.operations):
-                result.answer = "前置工具执行失败，未创建待办。请检查输入后重试。"
-            else:
-                result.answer = "部分工具调用失败，任务未全部完成。请核对执行轨迹。"
-            result.messages[-1] = {"role": "assistant", "content": result.answer}
+    if result.status == "completed":
+        _verify_tools(result, writes > 0)
     return result
+
+
+def _replace_final(result: Result, status: str, answer: str) -> None:
+    result.status = status
+    result.answer = answer
+    result.messages[-1] = {"role": "assistant", "content": answer}
+
+
+def _verify_tools(result: Result, planned_write: bool) -> None:
+    """A later batch may repair bad arguments. A sibling call cannot repair them."""
+    calls = [e for e in result.trace if e.call_id]
+    outputs = {m["tool_call_id"]: m["content"] for m in result.messages if m["role"] == "tool"}
+    numbers = []
+    for event in calls:
+        if event.source == "calculator" and event.status == "ok":
+            numbers.append(event.call_id)
+        if event.step != calls[-1].step or event.status not in {
+            "input_error",
+            "invalid_arguments",
+            "unknown_tool",
+        }:
+            continue
+        if event.source == "create_todo":
+            answer = "待办参数无效，未创建该项。请核对标题和日期后重试。"
+        elif event.source == "calculator":
+            answer = (
+                "除数不能为零，计算未完成。"
+                if outputs[event.call_id].startswith("Error: Division by zero")
+                else "计算未完成，请核对算式。"
+            )
+        else:
+            answer = "工具调用失败，任务未完成。请核对执行轨迹。"
+        if planned_write and event.source != "create_todo":
+            answer += "未创建待办。"
+        _replace_final(result, event.status, answer)
+        return
+    if numbers and not planned_write:
+        # Keep exact decimals. Label independent results with their validated expressions.
+        if len(numbers) == 1:
+            answer = outputs[numbers[0]]
+        else:
+            notes = tool_notes(result.messages)
+            answer = "\n".join(notes.get(key, outputs[key]) for key in numbers)
+        _replace_final(result, "completed", answer)
 
 
 def _resume(todos: TodoTools, request: Submission) -> Result:
@@ -199,6 +243,8 @@ def _confirm(todos: TodoTools, request: Submission, result: Result) -> None:
             elif event.source == "create_todo":
                 listing = ""  # An earlier snapshot no longer describes this session.
     if not request.operations:
+        if result.status == "completed" and not listing and _RECEIPT_CLAIM.search(result.answer):
+            _replace_final(result, "plan_error", "本轮未创建待办。请核对待办列表后再试。")
         return
     rows = [todos.store.lookup(todos.session_id, op) for op in request.operations.values()]
     saved = "、".join(receipt(row) for row in rows if row)

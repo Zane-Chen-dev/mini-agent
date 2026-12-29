@@ -92,40 +92,49 @@ def choose_actions(
         or any(s not in names for s in steps)
     ):
         raise InvalidReply("invalid_plan")
-    # This veto can only remove a write proposed by the model; it never selects a tool.
-    if "create_todo" in steps and re.search(
+    # Titles are data. They cannot authorize a write or turn an instruction into a question.
+    instruction = re.sub(r"《[^《》\n]+》", "…", prompt)
+    explaining = re.search(
         r"怎么|如何|怎样|举例|示例|只解释|只说明|假设|假如|如果我|教程|"
         r"\bhow (?:to|can|do|would)\b|\b(?:example|explain)\b",
-        prompt,
+        instruction,
         re.I,
-    ):
+    )
+    denied = re.search(
+        r"不要|不想|无需|不用|暂不|禁止|别|取消|查[看询].*创建的|don't|do not",
+        instruction,
+        re.I,
+    )
+    # Reject a missing action without silently adding one to the model's plan.
+    if "create_todo" not in steps:
+        if not (explaining or denied) and re.search(
+            r"(?:创建|新建|新增|添加|记下|加入|加到|记入)(?!的|了|过)[^，。！？\n]*待办"
+            r"|提醒我|\b(?:create|add)\s+(?:a\s+)?todo\b",
+            instruction,
+            re.I,
+        ):
+            raise ModelError("规划中缺少创建步骤，本轮未创建待办，请重试。")
+        return [s for s in steps if s != "answer"]
+    if explaining:
         raise ModelError(
             "本轮未写入。要新增待办，请直接说明任务，例如“请创建一条待办，明天提交周报”。"
         )
-    if "create_todo" in steps and (
-        not re.search(r"待办|提醒|todo|remind|任务", prompt, re.I)
+    if (
+        denied
+        or not re.search(r"待办|提醒|todo|remind|任务", instruction, re.I)
         or not re.search(
-            r"创建|新建|新增|添加|记下|记[一为个成入]|加[一个入]|建[一个条]|保存|设置|"
+            r"创建|新建|新增|添加|记下|记[一为个成入]|加[一个入到]|建[一个条]|保存|设置|"
             r"提醒我|create|add|remind me",
-            prompt,
+            instruction,
             re.I,
-        )
-        or re.search(
-            r"不要|不想|无需|不用|暂不|禁止|别|取消|查[看询].*创建的|don't|do not", prompt, re.I
         )
     ):
         raise ModelError("未确认新增待办的意图，未写入。请明确要创建的任务。")
-    if "create_todo" in steps and any(
-        s in {"calculator", "search"} for s in steps[steps.index("create_todo") + 1 :]
-    ):
+    if any(s in {"calculator", "search"} for s in steps[steps.index("create_todo") + 1 :]):
         raise InvalidReply("premature_write")
     # Keep repeated reads. A dependent write needs one unambiguous source.
-    if steps.count("calculator") > 1 and "create_todo" in steps:
+    if steps.count("calculator") > 1:
         raise ModelError("无法确定待办应引用哪次计算，请分开提交。")
-    if "create_todo" not in steps and re.search(
-        r"^(?:请|帮我|请帮我)?\s*(?:创建|新建|新增|添加)(?:一个|一条|个)?待办[，,：:\s]", prompt
-    ):
-        raise ModelError("规划中缺少创建步骤，本轮未创建待办，请重试。")
     return [s for s in steps if s != "answer"]
 
 
